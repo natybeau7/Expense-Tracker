@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Expense Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&family=Lato:wght@400;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem('expenseTrackerSettings') || '{}');
+      if (saved.darkMode) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+</head>
+<body data-page="settings" class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-on-background/40 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-light-surface dark:bg-dark-surface border-r border-light-outline dark:border-dark-outline flex flex-col justify-between min-h-screen transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter shrink-0">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="index.html" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Expense Tracker</span>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container" onclick="toggleSidebar()" aria-label="Close navigation">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="index.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span class="font-body text-body-md font-bold">Dashboard</span>
+          </a>
+          <a href="expenses.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span class="font-body text-body-md font-bold">Expenses</span>
+          </a>
+          <a href="income.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+            <span class="font-body text-body-md font-bold">Income</span>
+          </a>
+          <a href="transactions.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">swap_horiz</span>
+            <span class="font-body text-body-md font-bold">Transactions</span>
+          </a>
+          <a href="budgets.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span>
+            <span class="font-body text-body-md font-bold">Budgets</span>
+          </a>
+          <a href="reports-analytics.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span class="font-body text-body-md font-bold">Reports &amp; Analytics</span>
+          </a>
+          <a href="settings.html" aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-light-outline dark:border-dark-outline">
+        <a href="settings.html" class="flex items-center gap-3 p-2 rounded hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md">AT</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Abebe Tadesse</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">abebe.t@addisfinance.et</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline px-4 sm:px-6 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="toggleSidebar()" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+            </button>
+            <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Settings</h1>
+          </div>
+
+          <div class="flex items-center gap-3 flex-1 justify-end max-w-md">
+            <div class="relative flex-1 hidden sm:block">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="search" placeholder="Search settings..." class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low pl-9 pr-3.5 py-2 text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none" />
+            </div>
+            <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline dark:border-dark-outline hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span class="w-2 h-2 rounded-full bg-expense-red absolute top-2 right-2.5"></span>
+            </button>
+            <a href="settings.html" aria-label="User profile" class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md">AT</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto flex flex-col gap-6">
+          <!-- Feedback Banner -->
+          <div id="settings-toast" role="status" class="hidden rounded-md border border-light-primary bg-light-primary-container text-light-on-primary-container px-4 py-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span id="settings-toast-msg" class="font-body text-body-md font-bold">Settings saved.</span>
+          </div>
+
+          <form id="settings-form" class="flex flex-col gap-6">
+            <!-- Profile Information -->
+            <section aria-label="Profile Information" class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+              <div>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Profile Information</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Personal account details displayed across your financial workspace.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Full Name</span>
+                  <input id="profile-name" type="text" value="Abebe Tadesse" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low px-3.5 py-2.5 text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none" />
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Email Address</span>
+                  <input id="profile-email" type="email" value="abebe.t@addisfinance.et" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low px-3.5 py-2.5 text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none" />
+                </label>
+              </div>
+            </section>
+
+            <!-- Preferences: Currency & Dark Mode -->
+            <section aria-label="Preferences" class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+              <div>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Preferences</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Customize currency formatting and display appearance.</p>
+              </div>
+
+              <label class="flex flex-col gap-1.5 max-w-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Primary Currency</span>
+                <select id="pref-currency" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface-container-low px-3.5 py-2.5 text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <option value="ETB" selected>ETB — Ethiopian Birr</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                </select>
+              </label>
+
+              <div class="flex items-center justify-between gap-4 pt-2 border-t border-light-outline dark:border-dark-outline">
+                <div>
+                  <p class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface">Dark Mode</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Switch between light and dark surface themes.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="pref-darkmode" type="checkbox" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-light-outline-variant dark:bg-dark-surface-container rounded-full peer peer-checked:bg-light-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-light-surface after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+                </label>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-primary-green/90 transition-colors duration-state-change">
+                  <span class="font-label text-label-lg">Save Settings</span>
+                </button>
+              </div>
+            </section>
+          </form>
+
+          <!-- Data Management -->
+          <section aria-label="Data Management" class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+            <div>
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Data Management</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Review your LocalStorage financial records or reset application data.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 py-3 border-t border-light-outline dark:border-dark-outline">
+              <div>
+                <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Export Financial Data</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Copy a JSON snapshot of all transactions and budgets.</p>
+              </div>
+              <button id="export-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+                <span class="font-label text-label-lg">Export Data</span>
+              </button>
+            </div>
+
+            <div id="export-preview" class="hidden">
+              <textarea id="export-json" readonly rows="4" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-body-sm text-light-on-surface dark:text-dark-on-surface"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-light-outline dark:border-dark-outline">
+              <div>
+                <p class="font-label text-label-lg text-expense-red">Clear Application Data</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Removes all custom entries from browser LocalStorage.</p>
+              </div>
+              <button id="clear-data-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-error text-light-on-error hover:bg-expense-red/90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_forever</span>
+                <span class="font-label text-label-lg">Clear Data</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
