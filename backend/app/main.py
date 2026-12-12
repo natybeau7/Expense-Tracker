@@ -1,13 +1,16 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import date, timedelta
 from decimal import Decimal
+from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .analytics import compute_insights
 from .auth import (
     create_access_token,
     get_current_user,
@@ -17,6 +20,7 @@ from .auth import (
 from .database import Base, engine, get_db
 from .models import Expense, User
 from .schemas import (
+    AnalyticsResponse,
     CategoryTotal,
     ExpenseCreate,
     ExpenseResponse,
@@ -175,6 +179,34 @@ def get_expense_summary(
         count=count,
         by_category=by_category,
     )
+
+
+@app.get("/api/analytics", response_model=AnalyticsResponse)
+def get_analytics(
+    period: Literal["today", "week", "month", "year", "all"] = Query(default="all"),
+    currency: str = Query(default="ETB", min_length=1, max_length=10),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> AnalyticsResponse:
+    """Compute spending analytics for the currently authenticated user."""
+    today = date.today()
+    query = db.query(Expense).filter(Expense.user_id == current_user.id)
+
+    if period == "today":
+        query = query.filter(Expense.expense_date == today)
+    elif period == "week":
+        week_start = today - timedelta(days=today.weekday())
+        query = query.filter(Expense.expense_date >= week_start, Expense.expense_date <= today)
+    elif period == "month":
+        month_start = today.replace(day=1)
+        query = query.filter(Expense.expense_date >= month_start, Expense.expense_date <= today)
+    elif period == "year":
+        year_start = today.replace(month=1, day=1)
+        query = query.filter(Expense.expense_date >= year_start, Expense.expense_date <= today)
+
+    expenses = query.order_by(Expense.expense_date.asc(), Expense.id.asc()).all()
+    insights = compute_insights(expenses, reference_date=today, currency=currency.upper())
+    return AnalyticsResponse(**insights)
 
 
 @app.post(

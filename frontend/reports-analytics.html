@@ -110,61 +110,133 @@
 
       <main class="flex-1 p-4 sm:p-6">
         <div class="max-w-7xl mx-auto flex flex-col gap-6">
+          <!-- Status Banner -->
+          <div id="status-banner" class="status-banner status-banner--error" role="status" hidden>
+            <span id="status-message"></span>
+            <button id="banner-close" type="button" class="p-1 rounded hover:opacity-75" aria-label="Dismiss message">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Authentication Card (shown when not signed in) -->
+          <section id="analytics-auth-card" aria-label="Account Sign In" class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+              <div>
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Sign in to view your Analytics</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Analytics are scoped to your authenticated PostgreSQL expense records.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="auth-mode-login" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">Sign In</button>
+                <button type="button" id="auth-mode-register" class="px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Register</button>
+              </div>
+            </div>
+            <form id="analytics-auth-form" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+              <div id="auth-fullname-wrap" class="hidden">
+                <label for="auth-fullname" class="block font-label text-label-md mb-1">Full Name</label>
+                <input id="auth-fullname" type="text" placeholder="Mintesnot" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2 text-body-md" />
+              </div>
+              <div>
+                <label for="auth-email" class="block font-label text-label-md mb-1">Email</label>
+                <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2 text-body-md" />
+              </div>
+              <div>
+                <label for="auth-password" class="block font-label text-label-md mb-1">Password</label>
+                <input id="auth-password" type="password" required minlength="8" placeholder="••••••••" class="w-full rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2 text-body-md" />
+              </div>
+              <div>
+                <button id="auth-submit-btn" type="submit" class="w-full px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-opacity">Sign In &amp; Load Analytics</button>
+              </div>
+            </form>
+          </section>
+
           <!-- Date Range Selection Header -->
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Financial Performance</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Cash flow analysis, category breakdown, and net savings rate.</p>
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Financial Intelligence &amp; Analytics</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Real-time spending KPIs, trends, anomaly alerts, and statistical forecasts from PostgreSQL.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-3">
               <label for="date-range" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Period:</label>
               <select id="date-range" class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3.5 py-2 text-body-md font-bold text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
-                <option value="6m" selected>Last 6 Months</option>
-                <option value="3m">Last 3 Months</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="ytd">Year to Date (2026)</option>
+                <option value="all" selected>All Time</option>
+                <option value="year">This Year</option>
+                <option value="month">This Month</option>
+                <option value="week">This Week</option>
+                <option value="today">Today</option>
               </select>
+              <button id="analytics-refresh-btn" type="button" class="px-3.5 py-2 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-low">Refresh</button>
+              <button id="analytics-logout-btn" type="button" class="hidden px-3.5 py-2 rounded border border-light-outline dark:border-dark-outline text-expense-red font-label text-label-md hover:bg-light-error-container">Sign Out</button>
             </div>
           </div>
 
-          <!-- 3 Summary KPIs -->
-          <section aria-label="Period Summary" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-2">
-              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Income Summary</span>
-              <p id="rep-income" class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">ETB 374,200.00</p>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Across salary, consulting, and dividends</span>
+          <!-- Loading Indicator -->
+          <div id="analytics-loading" class="hidden p-4 rounded-md border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Loading live analytics from FastAPI...
+          </div>
+
+          <!-- 6 Financial Summary KPIs -->
+          <section aria-label="Financial Summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Expenses</span>
+              <p id="kpi-total-expenses" class="font-headline text-headline-lg text-expense-red tabular-nums">ETB 0.00</p>
+              <span id="kpi-total-sub" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Across selected period</span>
             </article>
-            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-2">
-              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Expenses Summary</span>
-              <p id="rep-expense" class="font-headline text-headline-lg text-expense-red tabular-nums">ETB 199,780.00</p>
-              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Avg. ETB 33,296.67 / month</span>
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Daily Average</span>
+              <p id="kpi-daily-avg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 0.00</p>
+              <span id="kpi-active-days" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">0 active spending days</span>
             </article>
-            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-2">
-              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Net Balance</span>
-              <p id="rep-net" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">+ETB 174,420.00</p>
-              <span class="font-body text-body-sm text-light-primary dark:text-dark-primary font-bold">46.6% Net Savings Rate</span>
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Current Month Spending</span>
+              <p id="kpi-monthly-spend" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 0.00</p>
+              <span id="kpi-mom-change" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">vs. previous month</span>
+            </article>
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Projected 30-Day Spending</span>
+              <p id="kpi-projected-30" class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">ETB 0.00</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Forecast: Daily average × 30</span>
+            </article>
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Number of Transactions</span>
+              <p id="kpi-tx-count" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</p>
+              <span id="kpi-avg-tx" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Avg. ETB 0.00 / transaction</span>
+            </article>
+            <article class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-5 shadow-sm flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Statistical Anomalies</span>
+              <p id="kpi-anomaly-count" class="font-headline text-headline-lg text-warning-amber dark:text-dark-error tabular-nums">0</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Above mean + 1.5 × pstdev</span>
             </article>
           </section>
 
-          <!-- Charts Grid -->
-          <section aria-label="Analytics Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Daily, Weekly & Monthly Charts -->
+          <section aria-label="Time Series Charts" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Income vs Expense Comparison</h3>
-                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Monthly inflows vs outflows (ETB)</p>
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Daily Spending</h3>
+                <p id="daily-chart-sub" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Daily spending over active days</p>
               </div>
               <div class="relative h-64 w-full">
-                <canvas id="repComparisonChart"></canvas>
+                <canvas id="repDailyChart" aria-label="Daily spending line chart"></canvas>
               </div>
             </div>
 
             <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
               <div>
-                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Monthly Expense Analysis</h3>
-                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Spending trajectory over selected period</p>
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Weekly Comparison</h3>
+                <p id="weekly-chart-sub" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ISO calendar week totals</p>
               </div>
               <div class="relative h-64 w-full">
-                <canvas id="repMonthlyChart"></canvas>
+                <canvas id="repWeeklyChart" aria-label="Weekly spending bar chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+              <div>
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Monthly Trend</h3>
+                <p id="monthly-chart-sub" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Actual monthly spending trajectory</p>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="repMonthlyChart" aria-label="Monthly spending trend chart"></canvas>
               </div>
             </div>
           </section>
@@ -172,36 +244,108 @@
           <!-- Category-Based Expense Breakdown -->
           <section aria-label="Category Breakdown" class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
             <div class="relative h-64 w-full">
-              <canvas id="repCategoryChart"></canvas>
+              <canvas id="repCategoryChart" aria-label="Category spending doughnut chart"></canvas>
             </div>
             <div class="lg:col-span-2 flex flex-col gap-4">
-              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Category-Based Expense Breakdown</h3>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Category-Based Expense Breakdown</h3>
+                <span id="top-category-badge" class="font-label text-label-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"></span>
+              </div>
+              <div id="category-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No category data available yet.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Highest Expenses & Statistical Forecast -->
+          <section aria-label="Highlights and Forecast" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Highest Expenses</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Housing &amp; Rent</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 84,000.00 (42%)</span>
+                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex flex-col gap-1">
+                  <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Highest Today (Actual)</span>
+                  <p id="highest-today-title" class="font-body text-body-md font-bold text-light-on-surface dark:text-dark-on-surface">No expense today</p>
+                  <p id="highest-today-meta" class="font-mono text-mono-md text-expense-red tabular-nums">—</p>
                 </div>
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Groceries &amp; Market</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 36,400.00 (18%)</span>
-                </div>
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Dining &amp; Coffee</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 28,100.00 (14%)</span>
-                </div>
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Transport &amp; Fuel</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 21,980.00 (11%)</span>
-                </div>
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Utilities &amp; Telecom</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 16,700.00 (8%)</span>
-                </div>
-                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between">
-                  <span class="font-body text-body-md font-bold">Healthcare &amp; Other</span>
-                  <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 12,600.00 (7%)</span>
+                <div class="p-4 rounded border border-light-outline dark:border-dark-outline flex flex-col gap-1">
+                  <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Highest This Month</span>
+                  <p id="highest-month-title" class="font-body text-body-md font-bold text-light-on-surface dark:text-dark-on-surface">No expense this month</p>
+                  <p id="highest-month-meta" class="font-mono text-mono-md text-expense-red tabular-nums">—</p>
                 </div>
               </div>
+              <div class="p-4 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline flex items-center justify-between gap-4">
+                <div>
+                  <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Highest Overall</span>
+                  <p id="highest-overall-title" class="font-body text-body-md font-bold text-light-on-surface dark:text-dark-on-surface">—</p>
+                </div>
+                <p id="highest-overall-meta" class="font-mono text-mono-md text-expense-red tabular-nums">—</p>
+              </div>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Spending Forecast (Predicted)</h3>
+                <span class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Estimate</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded border border-light-outline dark:border-dark-outline">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Next 7 Days</span>
+                  <p id="forecast-7d" class="font-headline text-title-lg text-light-primary dark:text-dark-primary tabular-nums">ETB 0.00</p>
+                </div>
+                <div class="p-3.5 rounded border border-light-outline dark:border-dark-outline">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Next 30 Days</span>
+                  <p id="forecast-30d" class="font-headline text-title-lg text-light-primary dark:text-dark-primary tabular-nums">ETB 0.00</p>
+                </div>
+                <div class="p-3.5 rounded border border-light-outline dark:border-dark-outline">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Next Calendar Month</span>
+                  <p id="forecast-next-month" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">ETB 0.00</p>
+                </div>
+                <div class="p-3.5 rounded border border-light-outline dark:border-dark-outline">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Next 3 Months</span>
+                  <p id="forecast-3m" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">Insufficient data</p>
+                </div>
+              </div>
+              <p id="forecast-note" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+            </div>
+          </section>
+
+          <!-- Anomaly Alerts, Financial Insights & Data Quality -->
+          <section aria-label="Insights Anomalies and Data Quality" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-3">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Anomaly Alerts</h3>
+              <div id="anomaly-list" class="flex flex-col gap-3">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No unusual expenses detected.</p>
+              </div>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-3">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Financial Insights</h3>
+              <ul id="insights-list" class="flex flex-col gap-2 list-disc pl-5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <li>Load analytics to view automated observations.</li>
+              </ul>
+            </div>
+
+            <div class="bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded-md p-6 shadow-sm flex flex-col gap-3">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Data Quality Summary</h3>
+              <dl class="grid grid-cols-2 gap-3 font-body text-body-md">
+                <div class="p-3 rounded border border-light-outline dark:border-dark-outline">
+                  <dt class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Records</dt>
+                  <dd id="dq-total" class="font-headline text-title-lg tabular-nums">0</dd>
+                </div>
+                <div class="p-3 rounded border border-light-outline dark:border-dark-outline">
+                  <dt class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Valid Analyzed</dt>
+                  <dd id="dq-valid" class="font-headline text-title-lg text-light-primary dark:text-dark-primary tabular-nums">0</dd>
+                </div>
+                <div class="p-3 rounded border border-light-outline dark:border-dark-outline">
+                  <dt class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Invalid Excluded</dt>
+                  <dd id="dq-invalid" class="font-headline text-title-lg tabular-nums">0</dd>
+                </div>
+                <div class="p-3 rounded border border-light-outline dark:border-dark-outline">
+                  <dt class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Duplicates Skipped</dt>
+                  <dd id="dq-duplicates" class="font-headline text-title-lg tabular-nums">0</dd>
+                </div>
+              </dl>
+              <p id="dq-note" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
             </div>
           </section>
         </div>

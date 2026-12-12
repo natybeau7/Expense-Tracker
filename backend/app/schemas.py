@@ -113,3 +113,202 @@ class ExpenseSummary(BaseModel):
     total_amount: Decimal
     count: int
     by_category: list[CategoryTotal]
+
+
+class ExclusionReason(BaseModel):
+    """Details explaining why an expense record was excluded during cleaning."""
+
+    index: int
+    id: int | str | None = None
+    reason: str
+
+
+class DataQualitySummary(BaseModel):
+    """Summary of records inspected, validated, and excluded by the cleaning layer."""
+
+    total_records: int
+    valid_records: int
+    invalid_records: int
+    duplicate_records: int
+    excluded_records: int
+    exclusion_reasons: list[ExclusionReason]
+
+
+class CategoryShare(BaseModel):
+    """Category-level spending breakdown and trend metrics."""
+
+    category: str
+    total: Decimal
+    percentage: float
+    transaction_count: int
+    average_amount: Decimal
+    highest_amount: Decimal
+    trend: str
+
+
+class AnomalyItem(BaseModel):
+    """Statistical anomaly flagged above mean + 1.5 * pstdev."""
+
+    id: int | str
+    title: str
+    amount: Decimal
+    category: str
+    expense_date: date
+    threshold: Decimal
+    explanation: str
+
+
+class ExpenseHighlight(BaseModel):
+    """Compact representation of a notable expense transaction."""
+
+    id: int | str
+    title: str
+    amount: Decimal
+    category: str
+    expense_date: date
+
+
+class HighestExpenses(BaseModel):
+    """Highest individual expenses across time windows and categories."""
+
+    today: ExpenseHighlight | None = None
+    this_week: ExpenseHighlight | None = None
+    this_month: ExpenseHighlight | None = None
+    overall: ExpenseHighlight | None = None
+    by_category: list[ExpenseHighlight]
+
+
+class DailyBucket(BaseModel):
+    """Aggregated spending for a single calendar date."""
+
+    date: date
+    total: Decimal
+    count: int
+
+
+class DailyAnalysis(BaseModel):
+    """Daily expense metrics and today's actual spending highlights."""
+
+    daily_totals: list[DailyBucket]
+    average_daily_spending: Decimal
+    highest_spending_day: DailyBucket | None = None
+    lowest_spending_active_day: DailyBucket | None = None
+    active_days_count: int
+    daily_trend: str
+    highest_expense_today: ExpenseHighlight | None = None
+    highest_category_today: str | None = None
+
+
+class WeeklyBucket(BaseModel):
+    """Aggregated spending for a single ISO calendar week."""
+
+    week: str
+    week_start: date
+    week_end: date
+    total: Decimal
+    count: int
+    change_pct: float | None = None
+    top_category: str | None = None
+    categories: dict[str, Decimal]
+
+
+class WeeklyAnalysis(BaseModel):
+    """Weekly spending metrics and week-over-week comparisons."""
+
+    weekly_totals: list[WeeklyBucket]
+    average_weekly_spending: Decimal
+    highest_spending_week: WeeklyBucket | None = None
+    lowest_spending_week: WeeklyBucket | None = None
+    current_week_total: Decimal
+    previous_week_total: Decimal
+    week_over_week_diff: Decimal
+    week_over_week_pct: float | None = None
+    week_over_week_direction: str
+
+
+class MonthlyBucket(BaseModel):
+    """Aggregated spending for a single calendar month."""
+
+    month: str
+    total: Decimal
+    count: int
+    top_category: str | None = None
+    categories: dict[str, Decimal]
+
+
+class MonthlyAnalysis(BaseModel):
+    """Monthly spending metrics and month-over-month comparisons."""
+
+    monthly_totals: list[MonthlyBucket]
+    average_monthly_spending: Decimal
+    highest_spending_month: MonthlyBucket | None = None
+    lowest_spending_month: MonthlyBucket | None = None
+    monthly_trend: str
+    current_month_total: Decimal
+    previous_month_total: Decimal
+    month_over_month_diff: Decimal
+    month_over_month_pct: float | None = None
+
+
+class CategoryForecast(BaseModel):
+    """Estimated 30-day and daily spending forecast for a single category."""
+
+    category: str
+    projected_30_day: Decimal
+    projected_daily: Decimal
+
+
+class ForecastResult(BaseModel):
+    """Explainable statistical expense forecast and metadata."""
+
+    daily_forecast: Decimal
+    next_7_day_forecast: Decimal
+    projected_30_day: Decimal
+    next_month_forecast: Decimal
+    next_3_months_forecast: Decimal | None = None
+    category_forecasts: list[CategoryForecast]
+    trend_direction: str
+    sufficient_data: bool
+    forecast_period_days: int
+    status_message: str
+    method: str
+    assumptions: str
+
+
+class FinancialSummary(BaseModel):
+    """Core financial KPIs and month-over-month summary."""
+
+    currency: str
+    total_expenses: Decimal
+    transaction_count: int
+    daily_average: Decimal
+    weekly_average: Decimal
+    monthly_average: Decimal
+    highest_individual_expense: Decimal
+    lowest_individual_expense: Decimal
+    average_transaction_amount: Decimal
+    current_month_total: Decimal
+    previous_month_total: Decimal
+    month_over_month_diff: Decimal
+    month_over_month_pct: float | None = None
+    highest_category_overall: str | None = None
+    lowest_category_overall: str | None = None
+    highest_category_today: str | None = None
+    highest_category_this_month: str | None = None
+
+
+class AnalyticsResponse(BaseModel):
+    """Complete analytics payload returned by GET /api/analytics."""
+
+    daily_average: Decimal
+    projected_30_day: Decimal
+    category_shares: list[CategoryShare]
+    anomalies: list[AnomalyItem]
+    data_quality: DataQualitySummary
+    summary: FinancialSummary
+    daily_analysis: DailyAnalysis
+    weekly_analysis: WeeklyAnalysis
+    monthly_analysis: MonthlyAnalysis
+    highest_expenses: HighestExpenses
+    forecast: ForecastResult
+    insights: list[str]
