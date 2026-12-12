@@ -1,0 +1,5 @@
+# Optional packages for future exploratory data analysis notebooks only.
+# Do not install or import these in the FastAPI backend analytics engine.
+pandas
+matplotlib
+jupyter

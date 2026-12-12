@@ -42,8 +42,32 @@ function hideBanner() {
   msgEl.textContent = "";
 }
 
+function getAuthToken() {
+  try {
+    return localStorage.getItem("expenseTrackerToken") || "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function setAuthToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem("expenseTrackerToken", token);
+    } else {
+      localStorage.removeItem("expenseTrackerToken");
+    }
+  } catch (_) {}
+}
+
 async function fetchJSON(url, options = {}) {
-  const response = await fetch(url, options);
+  const token = getAuthToken();
+  const headers = { ...(options.headers || {}) };
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(url, { ...options, headers });
   if (!response.ok) {
     let detail = `Request failed (${response.status})`;
     try {
@@ -57,7 +81,9 @@ async function fetchJSON(url, options = {}) {
     } catch (_) {
       // Ignore JSON parse errors
     }
-    throw new Error(detail);
+    const err = new Error(detail);
+    err.status = response.status;
+    throw err;
   }
   if (response.status === 204) return null;
   return response.json();
@@ -1132,105 +1158,104 @@ function initBudgetsPage() {
 /* ==================== REPORTS & ANALYTICS PAGE ==================== */
 function initReportsPage() {
   const dateRange = document.getElementById("date-range");
-  const repIncome = document.getElementById("rep-income");
-  const repExpense = document.getElementById("rep-expense");
-  const repNet = document.getElementById("rep-net");
+  const refreshBtn = document.getElementById("analytics-refresh-btn");
+  const logoutBtn = document.getElementById("analytics-logout-btn");
+  const loadingEl = document.getElementById("analytics-loading");
 
-  const PERIOD_DATA = {
-    "6m": {
-      labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-      inc: [58000, 61000, 59500, 64000, 63200, 68500],
-      exp: [31200, 34800, 30500, 36100, 32900, 34280],
-      sumInc: "ETB 374,200.00",
-      sumExp: "ETB 199,780.00",
-      sumNet: "+ETB 174,420.00",
-    },
-    "3m": {
-      labels: ["Oct", "Nov", "Dec"],
-      inc: [64000, 63200, 68500],
-      exp: [36100, 32900, 34280],
-      sumInc: "ETB 195,700.00",
-      sumExp: "ETB 103,280.00",
-      sumNet: "+ETB 92,420.00",
-    },
-    "30d": {
-      labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-      inc: [48000, 14500, 6000, 0],
-      exp: [19420, 5930, 4800, 4130],
-      sumInc: "ETB 68,500.00",
-      sumExp: "ETB 34,280.00",
-      sumNet: "+ETB 34,220.00",
-    },
-    ytd: {
-      labels: ["Q1", "Q2", "Q3", "Q4"],
-      inc: [165000, 174000, 178500, 195700],
-      exp: [92400, 96800, 96500, 103280],
-      sumInc: "ETB 713,200.00",
-      sumExp: "ETB 388,980.00",
-      sumNet: "+ETB 324,220.00",
-    },
-  };
+  const authCard = document.getElementById("analytics-auth-card");
+  const authForm = document.getElementById("analytics-auth-form");
+  const authModeLoginBtn = document.getElementById("auth-mode-login");
+  const authModeRegisterBtn = document.getElementById("auth-mode-register");
+  const authFullnameWrap = document.getElementById("auth-fullname-wrap");
+  const authFullnameInput = document.getElementById("auth-fullname");
+  const authEmailInput = document.getElementById("auth-email");
+  const authPasswordInput = document.getElementById("auth-password");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
 
-  let compChart = null;
-  let monthChart = null;
+  let authMode = "login";
+  let dailyChart = null;
+  let weeklyChart = null;
+  let monthlyChart = null;
+  let categoryChart = null;
 
-  function renderReports(period) {
-    const d = PERIOD_DATA[period] || PERIOD_DATA["6m"];
-    if (repIncome) repIncome.textContent = d.sumInc;
-    if (repExpense) repExpense.textContent = d.sumExp;
-    if (repNet) repNet.textContent = d.sumNet;
+  function formatMoney(amount, currency = "ETB") {
+    return (
+      `${currency} ` +
+      Number(amount || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    );
+  }
 
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isRegister = mode === "register";
+    if (authFullnameWrap) authFullnameWrap.classList.toggle("hidden", !isRegister);
+    if (authFullnameInput) authFullnameInput.required = isRegister;
+    if (authSubmitBtn) {
+      authSubmitBtn.textContent = isRegister
+        ? "Create Account & Load Analytics"
+        : "Sign In & Load Analytics";
+    }
+    if (authModeLoginBtn && authModeRegisterBtn) {
+      authModeLoginBtn.className = isRegister
+        ? "px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-label-md"
+        : "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md";
+      authModeRegisterBtn.className = isRegister
+        ? "px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md"
+        : "px-3 py-1.5 rounded border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-label-md";
+    }
+  }
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function destroyCharts() {
+    if (dailyChart) {
+      dailyChart.destroy();
+      dailyChart = null;
+    }
+    if (weeklyChart) {
+      weeklyChart.destroy();
+      weeklyChart = null;
+    }
+    if (monthlyChart) {
+      monthlyChart.destroy();
+      monthlyChart = null;
+    }
+    if (categoryChart) {
+      categoryChart.destroy();
+      categoryChart = null;
+    }
+  }
+
+  function renderCharts(data) {
     if (typeof Chart === "undefined") return;
+    destroyCharts();
+
     const isDark = document.documentElement.classList.contains("dark");
     const gridColor = isDark ? "#1E293B" : "#E2E8F0";
     const tickColor = isDark ? "#94A3B8" : "#64748B";
+    const currency = data.summary?.currency || "ETB";
 
-    if (compChart) compChart.destroy();
-    if (monthChart) monthChart.destroy();
-
-    const compCanvas = document.getElementById("repComparisonChart");
-    if (compCanvas) {
-      compChart = new Chart(compCanvas, {
-        type: "bar",
-        data: {
-          labels: d.labels,
-          datasets: [
-            { label: "Income", data: d.inc, backgroundColor: "#16A34A", borderRadius: 6 },
-            { label: "Expenses", data: d.exp, backgroundColor: "#DC2626", borderRadius: 6 },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: "top",
-              align: "end",
-              labels: { color: tickColor, usePointStyle: true, boxWidth: 8 },
-            },
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: tickColor } },
-            y: { grid: { color: gridColor }, ticks: { color: tickColor } },
-          },
-        },
-      });
-    }
-
-    const monthCanvas = document.getElementById("repMonthlyChart");
-    if (monthCanvas) {
-      monthChart = new Chart(monthCanvas, {
+    const dailyCanvas = document.getElementById("repDailyChart");
+    const dailyTotals = data.daily_analysis?.daily_totals || [];
+    if (dailyCanvas) {
+      dailyChart = new Chart(dailyCanvas, {
         type: "line",
         data: {
-          labels: d.labels,
+          labels: dailyTotals.length ? dailyTotals.map((d) => d.date) : ["No Data"],
           datasets: [
             {
-              label: "Expenses (ETB)",
-              data: d.exp,
-              borderColor: "#DC2626",
-              backgroundColor: "rgba(220, 38, 38, 0.08)",
+              label: `Daily Spend (${currency})`,
+              data: dailyTotals.length ? dailyTotals.map((d) => Number(d.total)) : [0],
+              borderColor: "#166534",
+              backgroundColor: "rgba(22, 101, 52, 0.12)",
               fill: true,
-              tension: 0.35,
+              tension: 0.3,
             },
           ],
         },
@@ -1245,31 +1270,78 @@ function initReportsPage() {
         },
       });
     }
-  }
 
-  renderReports("6m");
-
-  if (typeof Chart !== "undefined") {
-    const catCanvas = document.getElementById("repCategoryChart");
-    const tickColor = document.documentElement.classList.contains("dark")
-      ? "#94A3B8"
-      : "#64748B";
-    if (catCanvas) {
-      new Chart(catCanvas, {
-        type: "doughnut",
+    const weeklyCanvas = document.getElementById("repWeeklyChart");
+    const weeklyTotals = data.weekly_analysis?.weekly_totals || [];
+    if (weeklyCanvas) {
+      weeklyChart = new Chart(weeklyCanvas, {
+        type: "bar",
         data: {
-          labels: ["Housing", "Groceries", "Dining", "Transport", "Utilities", "Other"],
+          labels: weeklyTotals.length ? weeklyTotals.map((w) => w.week) : ["No Data"],
           datasets: [
             {
-              data: [42, 18, 14, 11, 8, 7],
-              backgroundColor: [
-                "#166534",
-                "#16A34A",
-                "#DC2626",
-                "#D97706",
-                "#64748B",
-                "#94A3B8",
-              ],
+              label: `Weekly Spend (${currency})`,
+              data: weeklyTotals.length ? weeklyTotals.map((w) => Number(w.total)) : [0],
+              backgroundColor: "#16A34A",
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor } },
+          },
+        },
+      });
+    }
+
+    const monthCanvas = document.getElementById("repMonthlyChart");
+    const monthlyTotals = data.monthly_analysis?.monthly_totals || [];
+    if (monthCanvas) {
+      monthlyChart = new Chart(monthCanvas, {
+        type: "line",
+        data: {
+          labels: monthlyTotals.length ? monthlyTotals.map((m) => m.month) : ["No Data"],
+          datasets: [
+            {
+              label: `Monthly Spend (${currency})`,
+              data: monthlyTotals.length ? monthlyTotals.map((m) => Number(m.total)) : [0],
+              borderColor: "#DC2626",
+              backgroundColor: "rgba(220, 38, 38, 0.08)",
+              fill: true,
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor } },
+          },
+        },
+      });
+    }
+
+    const catCanvas = document.getElementById("repCategoryChart");
+    const catShares = data.category_shares || [];
+    if (catCanvas) {
+      categoryChart = new Chart(catCanvas, {
+        type: "doughnut",
+        data: {
+          labels: catShares.length ? catShares.map((c) => c.category) : ["No Data"],
+          datasets: [
+            {
+              data: catShares.length ? catShares.map((c) => Number(c.total)) : [1],
+              backgroundColor: catShares.length
+                ? ["#166534", "#16A34A", "#DC2626", "#D97706", "#0284C7", "#64748B", "#9333EA"]
+                : ["#CBD5E1"],
               borderWidth: 0,
             },
           ],
@@ -1289,9 +1361,315 @@ function initReportsPage() {
     }
   }
 
-  if (dateRange) {
-    dateRange.addEventListener("change", (e) => renderReports(e.target.value));
+  function renderAnalytics(data) {
+    const summary = data.summary || {};
+    const currency = summary.currency || "ETB";
+
+    // A. Summary KPIs
+    setText("kpi-total-expenses", formatMoney(summary.total_expenses, currency));
+    setText(
+      "kpi-total-sub",
+      summary.highest_category_overall
+        ? `Top category: ${summary.highest_category_overall}`
+        : "No expenses recorded"
+    );
+    setText("kpi-daily-avg", formatMoney(data.daily_average, currency));
+    setText(
+      "kpi-active-days",
+      `${data.daily_analysis?.active_days_count || 0} active spending day(s)`
+    );
+    setText("kpi-monthly-spend", formatMoney(summary.current_month_total, currency));
+
+    const momPct = summary.month_over_month_pct;
+    setText(
+      "kpi-mom-change",
+      momPct === null || momPct === undefined
+        ? `Prev. month: ${formatMoney(summary.previous_month_total, currency)}`
+        : `${momPct >= 0 ? "+" : ""}${momPct.toFixed(1)}% vs. previous month`
+    );
+
+    setText("kpi-projected-30", formatMoney(data.projected_30_day, currency));
+    setText("kpi-tx-count", String(summary.transaction_count || 0));
+    setText(
+      "kpi-avg-tx",
+      `Avg. ${formatMoney(summary.average_transaction_amount, currency)} / transaction`
+    );
+    setText("kpi-anomaly-count", String((data.anomalies || []).length));
+
+    // Chart subtitles
+    setText(
+      "daily-chart-sub",
+      `Trend: ${data.daily_analysis?.daily_trend || "insufficient_data"}`
+    );
+    setText(
+      "weekly-chart-sub",
+      `Avg. ${formatMoney(data.weekly_analysis?.average_weekly_spending, currency)} / week`
+    );
+    setText(
+      "monthly-chart-sub",
+      `Avg. ${formatMoney(data.monthly_analysis?.average_monthly_spending, currency)} / month`
+    );
+
+    // B-E. Charts
+    renderCharts(data);
+
+    // E. Category cards
+    setText(
+      "top-category-badge",
+      summary.highest_category_overall
+        ? `Top: ${summary.highest_category_overall}`
+        : "No categories"
+    );
+    const catGrid = document.getElementById("category-breakdown-grid");
+    if (catGrid) {
+      catGrid.textContent = "";
+      const shares = data.category_shares || [];
+      if (shares.length === 0) {
+        const p = document.createElement("p");
+        p.className = "font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant";
+        p.textContent = "No expenses found for this period.";
+        catGrid.appendChild(p);
+      } else {
+        shares.forEach((item) => {
+          const card = document.createElement("div");
+          card.className =
+            "p-4 rounded border border-light-outline dark:border-dark-outline flex items-center justify-between gap-3";
+
+          const left = document.createElement("div");
+          const title = document.createElement("p");
+          title.className = "font-body text-body-md font-bold";
+          title.textContent = item.category;
+          const meta = document.createElement("p");
+          meta.className = "font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant";
+          meta.textContent = `${item.transaction_count} tx · avg ${formatMoney(item.average_amount, currency)}`;
+          left.appendChild(title);
+          left.appendChild(meta);
+
+          const right = document.createElement("span");
+          right.className =
+            "font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums text-right";
+          right.textContent = `${formatMoney(item.total, currency)} (${item.percentage.toFixed(1)}%)`;
+
+          card.appendChild(left);
+          card.appendChild(right);
+          catGrid.appendChild(card);
+        });
+      }
+    }
+
+    // F. Highest expenses
+    const highest = data.highest_expenses || {};
+    if (highest.today) {
+      setText("highest-today-title", `${highest.today.title} (${highest.today.category})`);
+      setText("highest-today-meta", formatMoney(highest.today.amount, currency));
+    } else {
+      setText("highest-today-title", "No expense recorded today");
+      setText("highest-today-meta", "—");
+    }
+
+    if (highest.this_month) {
+      setText(
+        "highest-month-title",
+        `${highest.this_month.title} (${highest.this_month.category})`
+      );
+      setText(
+        "highest-month-meta",
+        `${formatMoney(highest.this_month.amount, currency)} · ${highest.this_month.expense_date}`
+      );
+    } else {
+      setText("highest-month-title", "No expense this month");
+      setText("highest-month-meta", "—");
+    }
+
+    if (highest.overall) {
+      setText(
+        "highest-overall-title",
+        `${highest.overall.title} (${highest.overall.category} · ${highest.overall.expense_date})`
+      );
+      setText("highest-overall-meta", formatMoney(highest.overall.amount, currency));
+    } else {
+      setText("highest-overall-title", "No expenses recorded");
+      setText("highest-overall-meta", "—");
+    }
+
+    // G. Forecast
+    const forecast = data.forecast || {};
+    setText("forecast-7d", formatMoney(forecast.next_7_day_forecast, currency));
+    setText("forecast-30d", formatMoney(forecast.projected_30_day, currency));
+    setText("forecast-next-month", formatMoney(forecast.next_month_forecast, currency));
+    setText(
+      "forecast-3m",
+      forecast.next_3_months_forecast !== null && forecast.next_3_months_forecast !== undefined
+        ? formatMoney(forecast.next_3_months_forecast, currency)
+        : "Insufficient data"
+    );
+    setText(
+      "forecast-note",
+      `${forecast.status_message || ""} ${forecast.assumptions || ""}`.trim()
+    );
+
+    // H. Anomaly alerts
+    const anomalyList = document.getElementById("anomaly-list");
+    if (anomalyList) {
+      anomalyList.textContent = "";
+      const anomalies = data.anomalies || [];
+      if (anomalies.length === 0) {
+        const p = document.createElement("p");
+        p.className = "font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant";
+        p.textContent =
+          summary.transaction_count < 3
+            ? "At least 3 expenses are required for anomaly detection."
+            : "No unusually high expenses detected in this period.";
+        anomalyList.appendChild(p);
+      } else {
+        anomalies.forEach((item) => {
+          const box = document.createElement("div");
+          box.className =
+            "p-3.5 rounded border border-light-outline dark:border-dark-outline bg-light-error-container/40 dark:bg-dark-error-container/30 flex flex-col gap-1";
+          const head = document.createElement("div");
+          head.className = "flex items-center justify-between gap-2";
+          const titleEl = document.createElement("span");
+          titleEl.className = "font-body text-body-md font-bold";
+          titleEl.textContent = `${item.title} (${item.category})`;
+          const amtEl = document.createElement("span");
+          amtEl.className = "font-mono text-mono-md text-expense-red tabular-nums";
+          amtEl.textContent = formatMoney(item.amount, currency);
+          head.appendChild(titleEl);
+          head.appendChild(amtEl);
+
+          const meta = document.createElement("span");
+          meta.className = "font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant";
+          meta.textContent = `${item.expense_date} · ${item.explanation}`;
+
+          box.appendChild(head);
+          box.appendChild(meta);
+          anomalyList.appendChild(box);
+        });
+      }
+    }
+
+    // I. Financial insights
+    const insightsList = document.getElementById("insights-list");
+    if (insightsList) {
+      insightsList.textContent = "";
+      const items = data.insights || [];
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No insights available yet.";
+        insightsList.appendChild(li);
+      } else {
+        items.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          insightsList.appendChild(li);
+        });
+      }
+    }
+
+    // J. Data quality
+    const dq = data.data_quality || {};
+    setText("dq-total", String(dq.total_records || 0));
+    setText("dq-valid", String(dq.valid_records || 0));
+    setText("dq-invalid", String(dq.invalid_records || 0));
+    setText("dq-duplicates", String(dq.duplicate_records || 0));
+    setText(
+      "dq-note",
+      dq.excluded_records > 0
+        ? `${dq.excluded_records} record(s) excluded during validation.`
+        : "All retrieved records passed validation."
+    );
   }
+
+  async function loadAnalytics() {
+    hideBanner();
+    const token = getAuthToken();
+    if (!token) {
+      if (authCard) authCard.classList.remove("hidden");
+      if (logoutBtn) logoutBtn.classList.add("hidden");
+      return;
+    }
+
+    if (authCard) authCard.classList.add("hidden");
+    if (logoutBtn) logoutBtn.classList.remove("hidden");
+    if (loadingEl) loadingEl.classList.remove("hidden");
+
+    const period = dateRange ? dateRange.value : "all";
+    try {
+      const data = await fetchJSON(
+        `${API_BASE}/analytics?period=${encodeURIComponent(period)}`
+      );
+      renderAnalytics(data);
+    } catch (err) {
+      if (err.status === 401) {
+        setAuthToken("");
+        if (authCard) authCard.classList.remove("hidden");
+        if (logoutBtn) logoutBtn.classList.add("hidden");
+        showBanner("Session expired or not signed in. Please sign in to view analytics.");
+      } else {
+        showBanner(err.message || "Failed to load analytics from FastAPI.");
+      }
+    } finally {
+      if (loadingEl) loadingEl.classList.add("hidden");
+    }
+  }
+
+  if (authModeLoginBtn) {
+    authModeLoginBtn.addEventListener("click", () => setAuthMode("login"));
+  }
+  if (authModeRegisterBtn) {
+    authModeRegisterBtn.addEventListener("click", () => setAuthMode("register"));
+  }
+
+  if (authForm) {
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideBanner();
+      const email = authEmailInput ? authEmailInput.value.trim() : "";
+      const password = authPasswordInput ? authPasswordInput.value : "";
+      const fullName = authFullnameInput ? authFullnameInput.value.trim() : "";
+
+      const endpoint = authMode === "register" ? "/auth/register" : "/auth/login";
+      const payload =
+        authMode === "register"
+          ? { email, full_name: fullName, password }
+          : { email, password };
+
+      try {
+        const res = await fetchJSON(`${API_BASE}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res && res.access_token) {
+          setAuthToken(res.access_token);
+          authForm.reset();
+          await loadAnalytics();
+        }
+      } catch (err) {
+        showBanner(err.message || "Authentication failed.");
+      }
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      setAuthToken("");
+      destroyCharts();
+      if (authCard) authCard.classList.remove("hidden");
+      logoutBtn.classList.add("hidden");
+      showBanner("Signed out.", "success");
+    });
+  }
+
+  if (dateRange) {
+    dateRange.addEventListener("change", loadAnalytics);
+  }
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", loadAnalytics);
+  }
+
+  setAuthMode("login");
+  loadAnalytics();
 }
 
 /* ==================== SETTINGS PAGE ==================== */
