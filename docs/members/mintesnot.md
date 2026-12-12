@@ -3,7 +3,8 @@
 
 - **Name:** Mintesnot
 - **Role:** Data Analyst
-- **GitHub Username:** YOUR_GITHUB_USERNAME
+- **GitHub Username:**mintesnot
+- 
 
 ## What I Want to Learn in This Project
 
