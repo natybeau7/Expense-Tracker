@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">$</span>
+        <h1>Expense Tracker</h1>
+      </div>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="dashboard.html" class="nav-link active" aria-current="page">Dashboard</a>
+        <a href="index.html" class="nav-link">Expenses</a>
+        <a href="income.html" class="nav-link">Income</a>
+        <a href="transactions.html" class="nav-link">Transactions</a>
+        <a href="budgets.html" class="nav-link">Budgets</a>
+        <a href="reports.html" class="nav-link">Reports &amp; Analytics</a>
+        <a href="settings.html" class="nav-link">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+    <section class="summary-grid" aria-label="Financial Overview">
+      <article class="card summary-card">
+        <span class="summary-label">Net Balance</span>
+        <strong id="dash-net-balance" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Total Income</span>
+        <strong id="dash-total-income" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Total Expenses</span>
+        <strong id="dash-total-expenses" class="summary-value">$0.00</strong>
+      </article>
+    </section>
+
+    <div class="two-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+      <section class="card" aria-labelledby="recent-activity-heading">
+        <div class="list-header">
+          <h2 id="recent-activity-heading" class="section-title">Recent Activity</h2>
+          <a href="transactions.html" class="nav-link">View All</a>
+        </div>
+        <div id="dash-recent-list" class="expenses-list" aria-live="polite">
+          <p class="empty-state">Loading recent activity...</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="top-categories-heading">
+        <div class="list-header">
+          <h2 id="top-categories-heading" class="section-title">Spending by Category</h2>
+          <a href="reports.html" class="nav-link">Full Report</a>
+        </div>
+        <div id="dash-category-list" class="breakdown-list" aria-live="polite">
+          <p class="empty-state">Loading categories...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

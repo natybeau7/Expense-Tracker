@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgets — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">$</span>
+        <h1>Expense Tracker</h1>
+      </div>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="index.html" class="nav-link">Expenses</a>
+        <a href="income.html" class="nav-link">Income</a>
+        <a href="transactions.html" class="nav-link">Transactions</a>
+        <a href="budgets.html" class="nav-link active" aria-current="page">Budgets</a>
+        <a href="reports.html" class="nav-link">Reports &amp; Analytics</a>
+        <a href="settings.html" class="nav-link">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+    <section class="summary-grid" aria-label="Budget Overview">
+      <article class="card summary-card">
+        <span class="summary-label">Total Monthly Budget</span>
+        <strong id="total-budget-limit" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Amount Spent</span>
+        <strong id="total-budget-spent" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Remaining Budget</span>
+        <strong id="total-budget-remaining" class="summary-value">$0.00</strong>
+      </article>
+    </section>
+
+    <div class="two-col-grid">
+      <section class="card" aria-labelledby="budget-form-heading">
+        <h2 id="budget-form-heading" class="section-title">Create / Update Budget</h2>
+        <form id="budget-form" class="stack-form">
+          <div class="form-field">
+            <label for="budget-category">Category</label>
+            <select id="budget-category" name="category" required>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Housing">Housing</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Dining">Dining</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="budget-limit">Spending Limit</label>
+            <input
+              type="number"
+              id="budget-limit"
+              name="limit"
+              step="0.01"
+              min="1"
+              placeholder="e.g., 500.00"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="budget-spent">Current Spent (optional)</label>
+            <input
+              type="number"
+              id="budget-spent"
+              name="spent"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+            />
+          </div>
+
+          <button type="submit" id="budget-submit-btn" class="btn btn-primary">
+            Save Budget
+          </button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="budgets-list-heading">
+        <div class="list-header">
+          <h2 id="budgets-list-heading" class="section-title">Budget Categories</h2>
+          <div class="filter-group">
+            <label for="budget-search" class="filter-label">Search:</label>
+            <input
+              type="search"
+              id="budget-search"
+              placeholder="Filter category..."
+            />
+          </div>
+        </div>
+        <div id="budget-cards-grid" class="cards-grid" aria-live="polite">
+          <p class="empty-state">Loading budgets...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="budgets.js"></script>
+</body>
+</html>

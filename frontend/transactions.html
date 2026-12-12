@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">$</span>
+        <h1>Expense Tracker</h1>
+      </div>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="index.html" class="nav-link">Expenses</a>
+        <a href="income.html" class="nav-link">Income</a>
+        <a href="transactions.html" class="nav-link active" aria-current="page">Transactions</a>
+        <a href="budgets.html" class="nav-link">Budgets</a>
+        <a href="reports.html" class="nav-link">Reports &amp; Analytics</a>
+        <a href="settings.html" class="nav-link">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+    <section class="summary-grid" aria-label="Transactions Summary">
+      <article class="card summary-card">
+        <span class="summary-label">Net Cash Flow</span>
+        <strong id="tx-net" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Total Inflow</span>
+        <strong id="tx-inflow" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Total Outflow</span>
+        <strong id="tx-outflow" class="summary-value">$0.00</strong>
+      </article>
+    </section>
+
+    <section class="card list-section" aria-labelledby="tx-list-heading">
+      <div class="list-header">
+        <h2 id="tx-list-heading" class="section-title">All Transactions</h2>
+        <div class="filter-group" style="flex-wrap: wrap;">
+          <input
+            type="search"
+            id="tx-search"
+            placeholder="Search title or category..."
+            style="width: auto; min-width: 180px;"
+          />
+          <select id="tx-type-filter">
+            <option value="">All Types</option>
+            <option value="expense">Expenses Only</option>
+            <option value="income">Income Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tx-list" class="expenses-list" aria-live="polite">
+        <p class="empty-state">Loading transactions...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="transactions.js"></script>
+</body>
+</html>

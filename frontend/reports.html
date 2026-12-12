@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports &amp; Analytics — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">$</span>
+        <h1>Expense Tracker</h1>
+      </div>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="index.html" class="nav-link">Expenses</a>
+        <a href="income.html" class="nav-link">Income</a>
+        <a href="transactions.html" class="nav-link">Transactions</a>
+        <a href="budgets.html" class="nav-link">Budgets</a>
+        <a href="reports.html" class="nav-link active" aria-current="page">Reports &amp; Analytics</a>
+        <a href="settings.html" class="nav-link">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="status-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+    <div class="list-header">
+      <div>
+        <h2 class="section-title" style="margin-bottom: 0.25rem;">Financial Performance</h2>
+        <p class="settings-row-desc">Expense trends and category breakdown from your recorded expenses.</p>
+      </div>
+      <div class="filter-group">
+        <label for="period-filter" class="filter-label">Period:</label>
+        <select id="period-filter">
+          <option value="all" selected>All Time</option>
+          <option value="30d">Last 30 Days</option>
+          <option value="3m">Last 3 Months</option>
+          <option value="6m">Last 6 Months</option>
+          <option value="ytd">Year to Date</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="summary-grid" aria-label="Report Summary">
+      <article class="card summary-card">
+        <span class="summary-label">Total Spent</span>
+        <strong id="rep-total-spent" class="summary-value">$0.00</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Total Expenses</span>
+        <strong id="rep-total-count" class="summary-value">0</strong>
+      </article>
+      <article class="card summary-card">
+        <span class="summary-label">Top Category</span>
+        <strong id="rep-top-category" class="summary-value">—</strong>
+      </article>
+    </section>
+
+    <div class="two-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+      <section class="card" aria-labelledby="category-breakdown-heading">
+        <h2 id="category-breakdown-heading" class="section-title">Category Breakdown</h2>
+        <div id="category-breakdown" class="breakdown-list" aria-live="polite">
+          <p class="empty-state">Loading report...</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="monthly-breakdown-heading">
+        <h2 id="monthly-breakdown-heading" class="section-title">Monthly Expense Analysis</h2>
+        <div id="monthly-breakdown" class="breakdown-list" aria-live="polite">
+          <p class="empty-state">Loading report...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="auth.js"></script>
+  <script src="reports.js"></script>
+</body>
+</html>
